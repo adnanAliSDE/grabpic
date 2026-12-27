@@ -30,3 +30,11 @@ This is a living inventory of implemented UI components and patterns. Developers
 - **Classes:** `rounded-xl border border-border bg-surface p-6`, `border-danger bg-danger-subtle`
 - **Purpose:** Shared loading and error states.
 - **Reuse:** Use route level loading and recoverable errors.
+
+### Home page visual system
+
+- **File:** `src/routes/HomePage.tsx`
+- **Icon library:** `lucide-react`
+- **Icons:** `Images`, `Users`, `Camera`, `Sparkles`, `LogIn`
+- **Purpose:** Adds a clear event photo visual cluster and action affordances.
+- **Reuse:** Import Lucide icons and hide decorative icons with `aria-hidden="true"`.

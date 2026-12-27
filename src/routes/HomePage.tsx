@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Camera, Images, LogIn, Sparkles, Users } from "lucide-react";
 import { useAuth } from "../features/auth/AuthProvider";
 
 export function HomePage() {
@@ -22,6 +23,7 @@ export function HomePage() {
                   to="/events/new"
                   className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-accent-foreground hover:bg-accent-hover"
                 >
+                  <Camera className="mr-2 size-4" aria-hidden="true" />
                   Create event
                 </Link>
               ) : (
@@ -29,20 +31,26 @@ export function HomePage() {
                   to="/auth"
                   className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-accent-foreground hover:bg-accent-hover"
                 >
+                  <LogIn className="mr-2 size-4" aria-hidden="true" />
                   Sign in
                 </Link>
               )}
             </div>
           </div>
           <div className="flex min-h-64 items-center justify-center border-t border-border bg-accent-subtle p-8 lg:border-l lg:border-t-0">
-            <div className="grid grid-cols-2 gap-3">
-              {[1, 2, 3, 4].map((item) => (
-                <div
-                  key={item}
-                  className="aspect-square w-24 rounded-lg border border-accent/20 bg-surface sm:w-32"
-                  aria-hidden="true"
-                />
-              ))}
+            <div className="grid grid-cols-2 gap-3" aria-hidden="true">
+              <div className="flex aspect-square w-24 items-center justify-center rounded-lg border border-accent/20 bg-surface text-accent sm:w-32">
+                <Images className="size-10 sm:size-12" strokeWidth={1.5} />
+              </div>
+              <div className="flex aspect-square w-24 items-center justify-center rounded-lg border border-accent/20 bg-surface text-accent sm:w-32">
+                <Users className="size-10 sm:size-12" strokeWidth={1.5} />
+              </div>
+              <div className="flex aspect-square w-24 items-center justify-center rounded-lg border border-accent/20 bg-surface text-accent sm:w-32">
+                <Camera className="size-10 sm:size-12" strokeWidth={1.5} />
+              </div>
+              <div className="flex aspect-square w-24 items-center justify-center rounded-lg border border-accent/20 bg-surface text-accent sm:w-32">
+                <Sparkles className="size-10 sm:size-12" strokeWidth={1.5} />
+              </div>
             </div>
           </div>
         </div>

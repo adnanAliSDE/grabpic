@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, useParams } from "react-router-dom";
+import { Camera } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "../../features/auth/AuthProvider";
 
@@ -30,7 +31,12 @@ export function AppShell() {
       <header className="h-16 border-b border-border bg-surface">
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="text-lg font-semibold text-text-primary">
-            GrabPic
+            <span className="flex items-center gap-2">
+              <span className="flex size-8 items-center justify-center rounded-md bg-accent text-accent-foreground">
+                <Camera className="size-4" aria-hidden="true" />
+              </span>
+              GrabPic
+            </span>
           </Link>
           {!online ? (
             <p className="ml-auto mr-3 rounded-full bg-warning-subtle px-3 py-1 text-xs font-medium text-warning" role="status">
