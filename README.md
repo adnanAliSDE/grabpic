@@ -55,3 +55,23 @@ npx supabase db push
 
 The implementation assumes the face model assets in `public/models/`.
 Do not change model assets or vector dimensions without reprocessing existing embeddings.
+
+## Authentication callback URLs
+
+Set `VITE_APP_URL` to the exact public origin when a preview or hosting provider
+does not match `window.location.origin`.
+
+The production value is:
+
+```env
+VITE_APP_URL=https://grabpic.netlify.app
+```
+
+For the hosted Supabase project, add the production callback URL to Supabase
+Auth URL configuration:
+
+```text
+https://your-site.netlify.app/auth
+```
+
+The Site URL can be the production origin.

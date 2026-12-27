@@ -8,6 +8,7 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase-client";
+import { getSupabaseAppUrl } from "../../lib/supabase-config";
 
 type AuthContextValue = {
   session: Session | null;
@@ -51,10 +52,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: session?.user ?? null,
       loading,
       async signInWithEmail(email: string) {
+        const appUrl = getSupabaseAppUrl(
+          import.meta.env.VITE_APP_URL,
+          window.location.origin,
+        );
         const { error } = await supabase.auth.signInWithOtp({
           email,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth`,
+            emailRedirectTo: `${appUrl.replace(/\/$/, "")}/auth`,
           },
         });
         if (error) {

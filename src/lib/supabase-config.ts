@@ -3,6 +3,13 @@ export type SupabasePublicConfig = {
   anonKey: string;
 };
 
+export function getSupabaseAppUrl(
+  configuredUrl: string | undefined,
+  browserOrigin: string,
+): string {
+  return configuredUrl?.trim() || browserOrigin;
+}
+
 export function getSupabasePublicConfig(
   url: string | undefined,
   anonKey: string | undefined,
