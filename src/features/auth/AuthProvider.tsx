@@ -8,13 +8,15 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase-client";
-import { getSupabaseAppUrl } from "../../lib/supabase-config";
+import { authService } from "../../services/auth-service";
 
 type AuthContextValue = {
   session: Session | null;
   user: User | null;
   loading: boolean;
   signInWithEmail: (email: string) => Promise<void>;
+  signInWithPassword: (email: string, password: string) => Promise<void>;
+  signUpWithPassword: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -51,27 +53,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       user: session?.user ?? null,
       loading,
-      async signInWithEmail(email: string) {
-        const appUrl = getSupabaseAppUrl(
-          import.meta.env.VITE_APP_URL,
-          window.location.origin,
-        );
-        const { error } = await supabase.auth.signInWithOtp({
-          email,
-          options: {
-            emailRedirectTo: `${appUrl.replace(/\/$/, "")}/auth`,
-          },
-        });
-        if (error) {
-          throw error;
-        }
-      },
-      async signOut() {
-        const { error } = await supabase.auth.signOut();
-        if (error) {
-          throw error;
-        }
-      },
+      signInWithEmail: (email) => authService.signInWithEmail(email),
+      signInWithPassword: (email, password) =>
+        authService.signInWithPassword(email, password),
+      signUpWithPassword: (email, password) =>
+        authService.signUpWithPassword(email, password),
+      signOut: () => authService.signOut(),
     }),
     [loading, session],
   );

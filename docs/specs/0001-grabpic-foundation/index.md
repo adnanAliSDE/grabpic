@@ -40,7 +40,7 @@ Adopt a single deployed Vite and React application, with one Supabase backend an
 | Face processing | @vladmandic/face-api in the browser | It keeps biometric inference on the guest device and requires no separate inference service. |
 | Local persistence | IndexedDB | It stores the photo upload queue and recovery state when the browser is offline or interrupted. |
 | File storage | Private Supabase Storage bucket | It keeps original photos and thumbnails outside the database. |
-| Authentication | Supabase Auth with email magic links | It uses the existing hosted auth system instead of custom authentication. |
+| Authentication | Supabase Auth with email magic links and passwords | It uses the existing hosted auth system instead of custom authentication and supports password accounts alongside passwordless access. |
 | API pattern | Direct Supabase client operations plus narrow database functions | It keeps standard CRUD close to PostgreSQL while using trusted functions for sensitive matching operations. |
 | Background jobs | No dedicated broker for the MVP | Photo queue processing can begin in the browser and recover from app startup or network events. |
 | Search | PostgreSQL only | The MVP does not need a separate search engine. |

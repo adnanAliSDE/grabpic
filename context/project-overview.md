@@ -41,7 +41,7 @@ A single account may hold more than one role in an event.
 
 The MVP is successful when a demonstrator can:
 
-1.  Sign in with an email magic link.
+1.  Create an account or sign in with an email and password, or use an email magic link.
 2.  Create an event.
 3.  Share an event link and QR code.
 4.  Join an event using either link-based access or an allowed-email
@@ -65,7 +65,7 @@ native app installation.
 
 -   Progressive Web App (PWA).
 -   Vite, React and TypeScript.
--   Supabase Auth using email magic links.
+-   Supabase Auth using email passwords and magic links.
 -   Supabase PostgreSQL and pgvector.
 -   Supabase private Storage bucket.
 -   Browser-side image processing and face embedding generation.
@@ -132,8 +132,8 @@ biometric security.
   Styling                 Tailwind CSS v4 with    Responsive UI and
                           shared `@theme` tokens  design tokens
 
-  Authentication          Supabase Auth            Email magic-link
-                                                   sign-in
+  Authentication          Supabase Auth            Email and password,
+                                                   or magic-link sign-in
 
   Database                Supabase PostgreSQL      Events, memberships,
                                                    photos and faces
@@ -201,7 +201,7 @@ credentials.
 ### 4.1 Host journey
 
 1.  Host opens GrabPic.
-2.  Host signs in using an email magic link.
+2.  Host creates an account or signs in with an email and password, or requests an email sign-in link.
 3.  Host selects **Create event**.
 4.  Host enters the event name.
 5.  Host chooses an access mode:
@@ -260,17 +260,18 @@ image.
 
 ### FR-01: Authentication
 
--   Use Supabase email magic-link authentication.
+-   Use Supabase email password authentication and email magic links.
 -   Protect event creation, joining, uploading and gallery routes.
 -   Restore the authenticated session on page reload.
 -   Provide sign-out.
--   Handle expired or invalid magic links with a useful message.
+-   Handle invalid credentials, account confirmation, and expired or invalid magic links with useful messages.
 
 **Acceptance criteria**
 
 -   An unauthenticated user cannot create an event or access member-only
     event data.
 -   A valid magic link signs the user in.
+-   A valid email and password signs the user in, and a new user can create an account with an email and password.
 -   A refreshed page restores the session when the Supabase session is
     still valid.
 
@@ -897,7 +898,7 @@ product.
 -   Initialize Vite + React + TypeScript.
 -   Configure routing and basic responsive layout.
 -   Configure Supabase client and environment variables.
--   Implement email magic-link authentication.
+-   Implement email password and magic-link authentication.
 -   Add initial SQL migration and RLS policies.
 -   Implement event creation and event joining.
 -   Implement QR and share link.

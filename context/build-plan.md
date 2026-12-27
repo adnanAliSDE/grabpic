@@ -143,12 +143,13 @@ Connect the browser application to the Supabase project.
 
 ## Phase 2 — Authentication and Event Access
 
-### 04 Email Magic-Link Authentication
+### 04 Email Password and Magic-Link Authentication
 
-Implement Supabase email magic-link authentication.
+Implement Supabase email and password authentication while retaining email magic links.
 
 **UI:**
--   `/auth` MUST provide an email input, submit action, sending state and confirmation message.
+-   `/auth` MUST provide email and password sign-in, account creation, and email magic-link options.
+-   Password account creation MUST show confirmation instructions when email verification is required.
 -   Validate email format before submission.
 -   Provide a sign-out action when authenticated.
 -   Show useful messages for expired links, invalid callbacks, rate limits and network failures.
@@ -156,7 +157,8 @@ Implement Supabase email magic-link authentication.
 -   Preserve a requested join destination through the sign-in flow where possible.
 
 **Logic:**
--   Use Supabase Auth `signInWithOtp({ email, options: { emailRedirectTo } })`.
+-   Use Supabase Auth `signInWithPassword`, `signUp`, and `signInWithOtp`.
+-   Use the configured `/auth` callback for account confirmation and magic links.
 -   Configure the redirect URL in Supabase Auth settings and document local and deployed callback URLs.
 -   Restore the session on page reload using the Supabase client.
 -   Subscribe to auth state changes and clean up the subscription on unmount.
@@ -166,6 +168,8 @@ Implement Supabase email magic-link authentication.
 
 **Acceptance criteria:**
 -   A valid magic link authenticates the user.
+-   A valid email and password authenticates the user.
+-   A new user can create an account and sees confirmation instructions when required.
 -   Session state survives a page reload while valid.
 -   Protected routes redirect unauthenticated users to `/auth`.
 -   Sign-out removes authenticated access.

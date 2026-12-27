@@ -1,6 +1,9 @@
 create extension if not exists vector with schema extensions;
+create extension if not exists pgcrypto with schema extensions;
 
-drop table if exists public.todos cascade;
+alter table if exists public.todos enable row level security;
+drop policy if exists "todos are publicly readable" on public.todos;
+revoke all on public.todos from anon, authenticated;
 
 create table public.events (
   id uuid primary key default gen_random_uuid(),
@@ -13,7 +16,7 @@ create table public.events (
 
 create table public.allowed_emails (
   event_id uuid not null references public.events(id) on delete cascade,
-  email text not null check (email ~* '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$'),
+  email text not null check (email ~* '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'),
   primary key (event_id, email)
 );
 
@@ -65,6 +68,10 @@ grant usage on schema public to anon, authenticated;
 revoke all on public.events, public.allowed_emails, public.members, public.photos, public.faces from anon;
 grant select, insert, update, delete on public.events, public.allowed_emails, public.members, public.photos, public.faces to authenticated;
 
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
 create or replace function public.is_event_member(p_event_id uuid)
 returns boolean
 language sql
@@ -95,6 +102,50 @@ as $$
   );
 $$;
 
+create or replace function private.can_read_photo(
+  p_event_id uuid,
+  p_photo_id uuid,
+  p_uploader_id uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select auth.uid() is not null
+    and exists (
+      select 1
+      from public.photos p
+      where p.id = p_photo_id
+        and p.event_id = p_event_id
+        and p.status = 'completed'
+        and (
+          p.uploader_id = auth.uid()
+          or exists (
+            select 1
+            from public.events e
+            where e.id = p.event_id
+              and e.host_id = auth.uid()
+          )
+          or exists (
+            select 1
+            from public.members m
+            join public.faces f
+              on f.photo_id = p.id
+              and f.model_version = m.model_version
+            where m.event_id = p.event_id
+              and m.user_id = auth.uid()
+              and m.selfie_embedding is not null
+              and f.embedding OPERATOR(extensions.<->) m.selfie_embedding < 0.5
+          )
+        )
+    );
+$$;
+
+revoke all on function private.can_read_photo(uuid, uuid, uuid) from public, anon;
+grant execute on function private.can_read_photo(uuid, uuid, uuid) to authenticated;
+
 create policy "members read event"
 on public.events for select to authenticated
 using (public.is_event_member(id));
@@ -121,43 +172,13 @@ create policy "members read membership"
 on public.members for select to authenticated
 using (user_id = auth.uid());
 
-create policy "members update own membership"
-on public.members for update to authenticated
-using (user_id = auth.uid())
-with check (user_id = auth.uid());
-
-create policy "members read completed photos"
+create policy "authorized users read completed photos"
 on public.photos for select to authenticated
-using (status = 'completed' and public.is_event_member(event_id));
-
-create policy "members reserve photos"
-on public.photos for insert to authenticated
-with check (uploader_id = auth.uid() and public.is_event_member(event_id));
-
-create policy "uploader updates photo"
-on public.photos for update to authenticated
-using (uploader_id = auth.uid())
-with check (uploader_id = auth.uid());
-
-create policy "authorized host or uploader deletes photo"
-on public.photos for delete to authenticated
-using (uploader_id = auth.uid() or public.is_event_host(event_id));
+using (private.can_read_photo(event_id, id, uploader_id));
 
 create policy "faces hidden from direct read"
 on public.faces for select to authenticated
 using (false);
-
-create policy "uploader inserts faces"
-on public.faces for insert to authenticated
-with check (
-  exists (
-    select 1
-    from public.photos p
-    where p.id = photo_id
-      and p.uploader_id = auth.uid()
-      and p.status in ('reserved', 'uploading', 'completed')
-  )
-);
 
 create or replace function public.create_event(p_name text, p_access_mode text)
 returns table(event_id uuid, name text, join_code text, access_mode text, created_at timestamptz)
@@ -179,7 +200,7 @@ begin
     raise exception 'invalid_access_mode';
   end if;
 
-  v_join_code := replace(replace(replace(encode(gen_random_bytes(24), 'base64'), '/', '_'), '+', '-'), '=', '');
+  v_join_code := replace(replace(replace(encode(extensions.gen_random_bytes(24), 'base64'), '/', '_'), '+', '-'), '=', '');
   insert into public.events(host_id, name, join_code, access_mode)
   values (auth.uid(), btrim(p_name), v_join_code, p_access_mode)
   returning * into v_event;
@@ -480,8 +501,21 @@ using (
   and exists (
     select 1
     from public.photos p
-    where p.path = name or p.thumb_path = name
-      and public.is_event_member(p.event_id)
+    where (p.path = name or p.thumb_path = name)
+      and private.can_read_photo(p.event_id, p.id, p.uploader_id)
+  )
+);
+
+create policy "uploaders can read their pending objects"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'event-photos'
+  and exists (
+    select 1
+    from public.photos p
+    where p.uploader_id = auth.uid()
+      and p.status in ('reserved', 'uploading')
+      and (p.path = name or p.thumb_path = name)
   )
 );
 
@@ -493,7 +527,31 @@ with check (
     select 1
     from public.photos p
     where p.uploader_id = auth.uid()
-      and (name like 'events/' || p.event_id::text || '/photos/%')
+      and p.status in ('reserved', 'uploading')
+      and (p.path = name or p.thumb_path = name)
+  )
+);
+
+create policy "uploader can update event objects"
+on storage.objects for update to authenticated
+using (
+  bucket_id = 'event-photos'
+  and exists (
+    select 1
+    from public.photos p
+    where p.uploader_id = auth.uid()
+      and p.status in ('reserved', 'uploading')
+      and (p.path = name or p.thumb_path = name)
+  )
+)
+with check (
+  bucket_id = 'event-photos'
+  and exists (
+    select 1
+    from public.photos p
+    where p.uploader_id = auth.uid()
+      and p.status in ('reserved', 'uploading')
+      and (p.path = name or p.thumb_path = name)
   )
 );
 
@@ -508,3 +566,5 @@ using (
       and (p.uploader_id = auth.uid() or public.is_event_host(p.event_id))
   )
 );
+
+notify pgrst, 'reload schema';

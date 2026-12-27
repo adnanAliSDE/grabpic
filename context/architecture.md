@@ -107,7 +107,7 @@
 │   │   └── providers/               → Auth and application providers
 │   ├── routes/
 │   │   ├── HomePage.tsx             → Landing/dashboard
-│   │   ├── AuthPage.tsx             → Email magic-link sign-in
+│   │   ├── AuthPage.tsx             → Email password and magic-link sign-in
 │   │   ├── CreateEventPage.tsx      → Event creation
 │   │   ├── EventPage.tsx            → Event overview, share link and QR
 │   │   ├── JoinEventPage.tsx        → Join by join code
@@ -314,8 +314,8 @@ Auth      ↓                             ↓
                                       inference, local queue and
                                       downloads
 
-  Supabase Auth                       Email magic-link authentication and
-                                      user identity
+  Supabase Auth                       Email password and magic-link
+                                      authentication and user identity
 
   PostgreSQL                          Relational data, membership checks,
                                       face-vector storage and similarity
@@ -347,11 +347,11 @@ Session exists?
    ┌────┴────┐
   Yes        No
    ↓          ↓
-Load app    Show email sign-in
+Load app    Show sign-in or account creation
    ↓          ↓
-Protected   User requests magic link
+Protected   User chooses password or email link
 routes        ↓
-   ↑        Supabase sends email
+   ↑        Supabase validates or sends email
    └──────────┤
               ↓
         Auth callback/session
@@ -359,7 +359,7 @@ routes        ↓
         Return to application
 ```
 
--   Use Supabase Auth email magic links.
+-   Use Supabase Auth email and password accounts, with email magic links as an alternative.
 -   The redirect/callback URL MUST be configured in Supabase Auth
     settings.
 -   Protected routes MUST wait for auth initialization before deciding
@@ -923,7 +923,7 @@ tested before the demo; do not replace it with public bucket access.
 ## Authentication
 
 -   Provider: Supabase Auth.
--   Method: Email magic link.
+-   Methods: Email and password, or email magic link.
 -   Browser client: Supabase JavaScript client.
 -   Protected operations: event creation, event joining, event details,
     photo upload, selfie registration, matching, gallery and downloads.
@@ -1152,6 +1152,9 @@ Rules:
   -----------------------------------------------------------------------
   Failure                             Required behavior
   ----------------------------------- -----------------------------------
+  Invalid password                   Show a sign-in error and allow
+                                      retrying or using an email link
+
   Magic link invalid/expired          Show sign-in error and allow
                                       requesting a new link
 

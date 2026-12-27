@@ -142,7 +142,7 @@ function EventPage() {
 
 GrabPic is a Vite browser application, not a Next.js server-rendered application. It has no Next.js Server Actions or independent application API server. Use typed services and repositories to call Supabase Auth, Storage, table operations, and narrowly scoped PostgreSQL RPCs.
 
-- Use Supabase Auth magic-link APIs for sign-in. Derive identity from the authenticated Supabase context; never accept a browser-supplied user ID, email, host flag, or membership claim as proof of identity.
+- Use Supabase Auth email magic-link and password APIs for sign-in. Derive identity from the authenticated Supabase context; never accept a browser-supplied user ID, email, host flag, or membership claim as proof of identity.
 - Implement controlled multi-row or privileged operations as narrowly scoped PostgreSQL functions when required for atomicity or trusted identity. Validate every function input and derive identity using `auth.uid()` and trusted auth claims.
 - Use `SECURITY DEFINER` only when necessary. Set a safe `search_path`, validate inputs, avoid dynamic SQL, and grant execution only to the intended roles.
 - Every application table MUST have RLS enabled, and grants MUST be no broader than required. RLS does not replace correct PostgreSQL grants.
