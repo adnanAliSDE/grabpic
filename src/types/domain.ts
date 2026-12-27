@@ -10,6 +10,16 @@ export type EventSummary = {
   createdAt: string;
 };
 
+export type EventListItem = Pick<
+  EventSummary,
+  "id" | "hostId" | "name" | "accessMode" | "createdAt"
+>;
+
+export type EventListPage = {
+  events: EventListItem[];
+  hasMore: boolean;
+};
+
 export type Membership = {
   eventId: string;
   userId: string;

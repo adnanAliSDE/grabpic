@@ -18,6 +18,10 @@ export const eventService = {
     return eventRepository.get(eventId);
   },
 
+  listMyEvents(offset: number, pageSize: number) {
+    return eventRepository.listMine(offset, pageSize);
+  },
+
   normalizeEmail(email: string) {
     return email.trim().toLowerCase();
   },

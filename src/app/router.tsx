@@ -5,6 +5,7 @@ import { ErrorBoundary } from "./ErrorBoundary";
 import { HomePage } from "../routes/HomePage";
 import { AuthPage } from "../routes/AuthPage";
 import { CreateEventPage } from "../routes/CreateEventPage";
+import { EventsPage } from "../routes/EventsPage";
 import { EventPage } from "../routes/EventPage";
 import { JoinEventPage } from "../routes/JoinEventPage";
 import { UploadPage } from "../routes/UploadPage";
@@ -22,6 +23,7 @@ const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
+          { path: "events", element: <EventsPage /> },
           { path: "events/new", element: <CreateEventPage /> },
           { path: "events/:eventId", element: <EventPage /> },
           { path: "join/:joinCode", element: <JoinEventPage /> },

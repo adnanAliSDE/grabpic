@@ -108,6 +108,7 @@
 │   ├── routes/
 │   │   ├── HomePage.tsx             → Landing/dashboard
 │   │   ├── AuthPage.tsx             → Email password and magic-link sign-in
+│   │   ├── EventsPage.tsx           → Events hosted or joined by the current user
 │   │   ├── CreateEventPage.tsx      → Event creation
 │   │   ├── EventPage.tsx            → Event overview, share link and QR
 │   │   ├── JoinEventPage.tsx        → Join by join code

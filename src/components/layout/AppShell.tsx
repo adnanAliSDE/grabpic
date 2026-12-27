@@ -58,6 +58,9 @@ export function AppShell() {
             </NavLink>
             {user ? (
               <>
+                <NavLink to="/events" className={navClass} end>
+                  My events
+                </NavLink>
                 <NavLink to="/events/new" className={navClass}>
                   Create event
                 </NavLink>
@@ -102,6 +105,14 @@ export function AppShell() {
             </NavLink>
             {user ? (
               <>
+                <NavLink
+                  to="/events"
+                  className={navClass}
+                  end
+                  onClick={() => setMenuOpen(false)}
+                >
+                  My events
+                </NavLink>
                 <NavLink
                   to="/events/new"
                   className={navClass}

@@ -790,6 +790,8 @@ folders. Create modules when their functionality is implemented.
   `/`                            Landing / dashboard     Signed-in or public
                                                          shell
 
+  `/events`                      My events               Authenticated
+
   `/auth`                        Email sign-in           Public
 
   `/events/new`                  Create event            Authenticated
