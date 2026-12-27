@@ -1,5 +1,13 @@
 const cacheName = "grabpic-app-shell-v1";
-const appShell = ["/", "/manifest.webmanifest", "/icons/icon.svg"];
+const appShell = [
+  "/",
+  "/manifest.webmanifest",
+  "/favicon.svg",
+  "/favicon-32x32.png",
+  "/apple-touch-icon.png",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
