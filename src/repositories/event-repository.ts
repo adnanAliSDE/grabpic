@@ -3,8 +3,13 @@ import type { AccessMode, EventSummary } from "../types/domain";
 import { ApplicationError } from "../types/application-error";
 
 function mapEvent(row: Record<string, unknown>): EventSummary {
+  const id = row.id ?? row.event_id;
+  if (typeof id !== "string" || id.length === 0) {
+    throw new ApplicationError("unexpected", "The event response did not include an ID.");
+  }
+
   return {
-    id: String(row.id),
+    id,
     hostId: String(row.host_id ?? row.hostId ?? ""),
     name: String(row.name),
     joinCode: String(row.join_code),
